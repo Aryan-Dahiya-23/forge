@@ -29,48 +29,35 @@ DocForge is a structured, schema-driven document editor designed for writing cal
 
 ## Getting Started
 
-### Prerequisites
+Use Node.js 22, npm and a fresh PostgreSQL database. From the repository root, copy the environment template.
 
-Ensure you have [Node.js](https://nodejs.org/) installed on your machine.
+```sh
+cp .env.example .env
+```
 
-### Installation
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | Application connection to PostgreSQL |
+| `DIRECT_URL` | Direct Prisma migration connection to the same database |
+| `DEEPSEEK_API_KEY` | Server credential for rewriting selected text |
+| `DEEPSEEK_MODEL` | Model identifier for the rewrite endpoint |
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/Aryan-Dahiya-23/forge.git
-   cd forge
-   ```
+For local PostgreSQL both database URLs can point to the same direct connection. Configure the DeepSeek values when testing AI actions.
 
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
+```sh
+npm ci
+npx prisma migrate deploy
+npm run dev
+```
 
-3. Configure environment variables:
-   ```bash
-   cp .env.example .env
-   ```
-   Open the `.env` file and fill in your Supabase database credentials and DeepSeek API key:
-   ```env
-   DATABASE_URL="your-supabase-connection-string"
-   DIRECT_URL="your-supabase-direct-migration-string"
-   DEEPSEEK_API_KEY="your-deepseek-api-key"
-   DEEPSEEK_MODEL="deepseek-chat"
-   ```
+Open [the document library](http://localhost:3000/documents). Create a document and reload it in the same browser profile to check persistence. See [Verify the editor workflow](docs/editor-workflow.md) for a walkthrough of snapshots, AI suggestions and exports.
 
-4. Run Prisma database migrations:
-   ```bash
-   npx prisma migrate dev
-   ```
+## Development commands
 
-5. Start the local development server:
-   ```bash
-   npm run dev
-   ```
-
-Open [http://localhost:3000](http://localhost:3000) in your browser to see the application.
-
----
+- `npm run lint` checks the source with ESLint.
+- `npm run db:migrate` creates and applies a development migration after a schema change.
+- `npm run db:studio` opens Prisma Studio for inspecting workspaces, documents and versions.
+- `npm run build` generates Prisma Client and builds Next.js. Use `npm start` to serve that build.
 
 ## Project Structure
 
@@ -93,4 +80,4 @@ Open [http://localhost:3000](http://localhost:3000) in your browser to see the a
 
 ## License
 
-This project is open-source and available under the [MIT License](LICENSE).
+This project is open-source and available under the MIT License.
