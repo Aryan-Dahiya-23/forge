@@ -1,33 +1,39 @@
 # DocForge
 
-DocForge is a structured, schema-driven document editor designed for writing calm, product-first SOPs, guides, and documentation. Built with a focus on typography, structure, and clean user experience, it features custom block structures, AI-powered writing assistance, and professional publishing exports.
+Write a procedure as editable steps, callouts and screenshots. Rewrite a selected passage with AI, restore a previous draft or export the finished guide as Markdown, HTML or PDF.
 
----
+**[Live demo](https://forge-aryan.vercel.app)** · [Local setup](#getting-started) · [Editor walkthrough](docs/editor-workflow.md) · [Editor source](src/components/editor)
 
-## Key Features
+## Try the editor
 
-- **Schema-Driven Blocks**: Custom-designed structural components like `Step` lists, variant-based `Callout` cards (Note, Tip, Warning), and `Screenshot` layout modules.
-- **Drag-and-Drop Reordering**: Smooth, native-feeling drag handle interaction across all top-level structural blocks.
-- **AI-Native Editing**: Streams inline suggestions (Rewrite, Expand into Steps, Simplify) using DeepSeek AI directly via ProseMirror transactions.
-- **Calm UX & Notifications**: Built with a strict feedback philosophy. Success toasts are omitted for instant actions to prevent notification fatigue, focusing toasts on errors, long-running operations (like PDF generation), and destructive actions.
-- **Robust Auto-save & Version History**: Real-time debounced saving with automatic change detection, manual snapshot creation, and full draft restoration.
-- **Instant Publishing & Export**: Multi-format exports including standard Markdown, fully-styled standalone HTML, and print-ready PDFs.
-- **Starter Templates**: Kickstart documents with pre-configured structures like Onboarding Checklists, Troubleshooting Guides, and Feature Release Notes.
+Start with the onboarding checklist. Add a warning before a step, save a snapshot, then select a paragraph and expand it into steps. Compare the result with the saved version. Use sample text for AI edits because the selection goes to DeepSeek.
 
----
+The library belongs to a [browser workspace](src/lib/workspace.ts). Return with the same browser profile to find your drafts.
 
-## Tech Stack
+## How a paragraph becomes editable steps
 
-- **Framework**: Next.js (App Router)
-- **Editor Core**: TipTap & ProseMirror
-- **Database**: PostgreSQL (Supabase)
-- **ORM**: Prisma
-- **Styling**: Tailwind CSS & shadcn/ui
-- **AI Provider**: DeepSeek API (OpenAI SDK client)
+```mermaid
+flowchart LR
+  A[Selected text] --> B[Next.js rewrite route]
+  B -->|Stream| C[Suggestion]
+  C -->|Rewrite or simplify| D[Text replacement]
+  C -->|Expand| E[Numbered step nodes]
+  D --> F[Tiptap document]
+  E --> F
+```
 
----
+The [rewrite route](src/app/api/ai/rewrite/route.ts) streams a response to the [editor](src/components/editor/ai/stream-ai.ts). When the writer applies a suggestion, the [edit handler](src/components/editor/ai/apply-ai-result.ts) replaces the captured range through ProseMirror. A rewrite keeps the surrounding structure. An expansion creates numbered nodes that the writer can edit and reorder individually.
 
-## Getting Started
+| Editor behavior | Implementation |
+| --- | --- |
+| Drag steps, insert screenshots and highlight warnings | [Custom Tiptap nodes](src/components/editor/nodes) |
+| Save the current draft after 1.5 seconds of inactivity | [Autosave hook](src/components/editor/use-autosave.ts) |
+| Keep a checkpoint the writer can restore after later edits | [Version history](src/lib/versions.ts) |
+| Convert the same document to Markdown, HTML or a printable PDF | [Export helpers](src/lib/export) |
+
+Next.js serves the editor and API routes. Prisma stores workspaces, documents and snapshots in PostgreSQL. The UI uses Tailwind CSS and shadcn/ui.
+
+## Getting started
 
 Use Node.js 22, npm and a fresh PostgreSQL database. From the repository root, copy the environment template.
 
@@ -59,7 +65,7 @@ Open [the document library](http://localhost:3000/documents). Create a document 
 - `npm run db:studio` opens Prisma Studio for inspecting workspaces, documents and versions.
 - `npm run build` generates Prisma Client and builds Next.js. Use `npm start` to serve that build.
 
-## Project Structure
+## Project structure
 
 ```
 ├── prisma/                  # Database schema & migrations
